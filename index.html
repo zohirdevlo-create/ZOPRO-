@@ -1,0 +1,422 @@
+<html lang="ar" dir="rtl"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sstar Revolution 2026 - Financial Master Pro</title>
+    <style>
+        :root { --p: #2563eb; --s: #10b981; --d: #ef4444; --bg: #f1f5f9; --border: #cbd5e1; --dark: #1e293b; --gold: #f59e0b; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; padding-bottom: 60px; transition: 0.3s; overflow-x: hidden; }
+        body.glass-active #main-container { filter: blur(15px) grayscale(30%); pointer-events: none; transform: scale(0.95); transition: 0.4s; }
+        
+        .card { background: white; border-radius: 20px; padding: 15px; margin-bottom: 15px; border: 1px solid var(--border); position: relative; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        
+        .top-ctrl-btn { position: absolute; top: 15px; color: white; width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; font-size: 22px; z-index: 100; transition: 0.2s; }
+        .top-ctrl-btn:active { transform: scale(0.9); }
+        
+        .status-btn { right: 15px; background: var(--gold); } 
+        .pay-fast-btn { left: 50%; transform: translateX(-50%); background: var(--p); border: 2px solid white; box-shadow: 0 4px 10px rgba(37,99,235,0.3); } 
+        .stats-top-btn { left: 15px; background: var(--dark); } 
+        
+        input, select, button { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); box-sizing: border-box; font-size: 14px; outline: none; transition: 0.2s; margin-bottom: 5px; }
+        input:disabled { background: #e2e8f0; cursor: not-allowed; opacity: 0.6; }
+        
+        .glass-field { background: #fff; border: 1px solid var(--border); padding: 14px; border-radius: 12px; margin-bottom: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #64748b; }
+
+        #glassUI { display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(20px); flex-direction: column; justify-content: flex-end; animation: slideUp 0.3s ease-out; }
+        .glass-header { background: white; border-radius: 25px 25px 0 0; padding: 15px; }
+        .glass-input { width: 100%; border: 1px solid var(--border); padding: 12px; font-size: 18px; text-align: center; border-radius: 15px; background: #f8fafc; }
+        .glass-body { background: white; flex: none; max-height: 70vh; overflow-y: auto; padding: 15px; padding-bottom: 40px; }
+        
+        .table-container { width: 100%; overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); background: white; }
+        .stmt-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 600px; }
+        .stmt-table th { background: var(--dark); color: white; padding: 12px 5px; position: sticky; top: 0; z-index: 2; }
+        .stmt-table td { border-bottom: 1px solid #eee; padding: 10px 5px; text-align: center; white-space: nowrap; }
+        
+        .pay-btn { background: #f8fafc; color: var(--dark); border: 1px solid var(--border); flex: 1; cursor: pointer; font-weight: bold; margin: 2px; }
+        .pay-btn.selected { background: var(--p) !important; color: white !important; }
+        .mode-active { background: var(--p) !important; color: white !important; }
+        
+        .export-btn { background: #e2e8f0; border: none; color: #64748b; font-size: 10px; padding: 5px; border-radius: 5px; margin-top: 10px; cursor: pointer; }
+
+        #printArea { display: none; background: white; color: black; padding: 10px; }
+        @media print { body * { visibility: hidden; } #printArea, #printArea * { visibility: visible; } #printArea { display: block !important; position: absolute; left: 0; top: 0; width: 100%; } }
+        
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .glass-footer { background: white; display: flex; gap: 10px; padding: 15px; }
+        .payment-only-mode { border: 2px solid var(--gold) !important; background: #fffcf0 !important; }
+    </style>
+</head>
+<body>
+
+<div id="printArea"></div>
+
+<div id="main-container">
+    <div class="card" style="padding-top: 70px;">
+        <button class="top-ctrl-btn status-btn" onclick="secureOpen(() =&gt; launchGlass('finance', ''))" title="الملخص">🚩</button>
+        <button class="top-ctrl-btn pay-fast-btn" onclick="togglePaymentOnly()" id="payOnlyBtnTop" title="دفع مالي سريع">💸</button>
+        <button class="top-ctrl-btn stats-top-btn" onclick="secureOpen(() =&gt; launchGlass('journal', ''))" title="السجل">📊</button>
+        
+        <h3 style="text-align:center; margin-bottom: 20px;">Sstar Revolution 2026</h3>
+        
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px">
+            <button onclick="launchGlass('manage', 'sups')">الموردين</button>
+            <button onclick="launchGlass('manage', 'custs')">العملاء</button>
+            <button onclick="launchGlass('manage', 'depts')">الأقسام</button>
+            <button onclick="launchGlass('manage', 'itemsL')">الأصناف</button>
+            <button onclick="launchGlass('inventory', 'itemsL')" style="background:var(--dark); color:white;">📦 جرد المخزن</button>
+            <button onclick="launchGlass('pay_only', 'party')" style="background:var(--gold); color:white; font-weight: bold;">💰 كشف حساب</button>
+        </div>
+    </div>
+
+    <div class="card" id="transactionCard">
+        <div id="typeSelector" style="display:flex; gap:8px; margin-bottom:12px">
+            <button id="m-b" class="mode-active" onclick="setMode('b')">📥 شراء</button>
+            <button id="m-s" style="background:#e2e8f0" onclick="setMode('s')">📤 بيع</button>
+        </div>
+        
+        <div class="glass-field" onclick="launchGlass('search', 'party')">
+            <span id="display-p">🔍 ابحث عن اسم المتعامل...</span> <span>▼</span>
+        </div>
+        <input type="hidden" id="f-p">
+        <div id="debtDisplay" style="font-size: 13px; color: var(--d); font-weight: bold; text-align: center; margin-bottom: 5px;"></div>
+        
+        <div id="productFields">
+            <div class="glass-field" onclick="launchGlass('search', 'dept')">
+                <span id="display-dept">🔍 اختر القسم...</span> <span>▼</span>
+            </div>
+            <input type="hidden" id="f-dept">
+
+            <div class="glass-field" onclick="launchGlass('search', 'item')">
+                <span id="display-i">🔍 ابحث عن الصنف...</span> <span>▼</span>
+            </div>
+            <input type="hidden" id="f-i">
+
+            <div id="stockDisplay" style="text-align: center; color: var(--p); font-weight: bold; font-size: 12px; margin-bottom: 5px;"></div>
+            
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:5px">
+                <input type="number" id="f-q" placeholder="الكمية" oninput="calcTotal()" disabled="">
+                <input type="password" id="f-buy-u" placeholder="ت الشراء" oninput="calcTotal()" ondblclick="this.type='number'" disabled="">
+                <input type="number" id="f-sell-u" placeholder="البيع" oninput="calcTotal()" disabled="">
+            </div>
+        </div>
+
+        <div id="financeOnlyField" style="display:none">
+            <label style="display:block; font-size:12px; margin-bottom:5px; color:var(--gold); font-weight:bold;">المبلغ المستلم (دج):</label>
+            <input type="number" id="f-amount-only" placeholder="0.00" style="font-size:26px; text-align:center; border:2px solid var(--gold); height: 65px; color:var(--dark); font-weight: bold;" oninput="calcTotal()">
+            <input type="text" id="f-pay-note" placeholder="ملاحظة التسديد..." style="background:#fffcf0">
+        </div>
+        
+        <div style="background:#f1f5f9; padding:15px; border-radius:15px; text-align:center; font-weight:bold; margin:10px 0; font-size: 18px;">
+            الإجمالي: <span id="totalDisplay">0.00</span> دج
+        </div>
+
+        <div id="paymentMethods" style="display:flex; gap:5px;">
+            <button id="btn-cash" class="pay-btn" onclick="selectPay('كاش')">كاش</button>
+            <button id="btn-credit" class="pay-btn" onclick="selectPay('كريدي')">كريدي</button>
+            <button id="btn-inst" class="pay-btn" onclick="selectPay('أقساط')">أقساط</button>
+        </div>
+        <div id="instWin" style="display:none; margin-top:5px;"><input type="number" id="f-paid-now" placeholder="المدفوع الآن"></div>
+        <input type="hidden" id="f-py">
+        
+        <button id="mainSaveBtn" onclick="processSave()" style="background:var(--s); color:white; font-weight:bold; height:55px; border:none; margin-top:10px; border-radius:15px;">حفظ الفاتورة ✅</button>
+        
+        <center><button class="export-btn" onclick="generateBackup()">توليد نسخة احتياطية (HTML)</button></center>
+    </div>
+</div>
+
+<div id="glassUI">
+    <div class="glass-header" id="gHeader">
+        <input type="text" id="glassInput" class="glass-input" placeholder="اكتب للبحث..." oninput="refreshGlass()">
+    </div>
+    <div id="glassBody" class="glass-body"></div>
+    <div class="glass-footer no-print">
+        <button id="addBtnGlass" style="display:none; background:var(--p); color:white; border:none; border-radius:15px; flex:2" onclick="handleGlassAdd()">+ إضافة جديد</button>
+        <button onclick="closeGlass()" style="background:var(--dark); color:white; border:none; padding:15px; border-radius:15px; font-weight:bold; flex:1">إغلاق</button>
+    </div>
+</div>
+
+<script id="mainScript">
+    // السطر التالي هو الذي يتم استبداله عند التوليد - لا تغير تنسيقه
+    let db = {"sups":["Sstar "],"custs":[],"depts":[],"itemsL":[],"trans":[]};
+    let mode = 'b', MASTER_CODE = "2026", EXPORT_CODE = "402279", isPaymentOnly = false;
+    let gMode = '', gTarget = '';
+
+    const save = () => localStorage.setItem('SSTAR_REV_DB', JSON.stringify(db));
+    
+    const secureOpen = (cb) => { 
+        let p = prompt("الرمز السري:");
+        if(p === MASTER_CODE) cb(); 
+        else if(p !== null) alert("خطأ!"); 
+    };
+
+    function togglePaymentOnly() {
+        isPaymentOnly = !isPaymentOnly;
+        const card = document.getElementById('transactionCard');
+        const pFields = document.getElementById('productFields');
+        const fField = document.getElementById('financeOnlyField');
+        const btnTop = document.getElementById('payOnlyBtnTop');
+        const saveBtn = document.getElementById('mainSaveBtn');
+
+        if(isPaymentOnly) {
+            card.classList.add('payment-only-mode');
+            pFields.style.display = 'none';
+            fField.style.display = 'block';
+            btnTop.style.background = 'var(--gold)';
+            saveBtn.innerText = "تأكيد استلام المبلغ 💰";
+            saveBtn.style.background = 'var(--gold)';
+            document.getElementById('btn-credit').style.display = 'none';
+            document.getElementById('btn-inst').style.display = 'none';
+            selectPay('كاش');
+        } else {
+            card.classList.remove('payment-only-mode');
+            pFields.style.display = 'block';
+            fField.style.display = 'none';
+            btnTop.style.background = 'var(--p)';
+            saveBtn.innerText = "حفظ الفاتورة ✅";
+            saveBtn.style.background = 'var(--s)';
+            document.getElementById('btn-credit').style.display = 'block';
+            document.getElementById('btn-inst').style.display = 'block';
+        }
+        calcTotal();
+    }
+
+    function launchGlass(m, t) {
+        gMode = m; gTarget = t;
+        const gui = document.getElementById('glassUI');
+        gui.style.display = 'flex';
+        document.body.classList.add('glass-active');
+        document.getElementById('gHeader').style.display = (['finance', 'journal', 'preview', 'inventory'].includes(m) ? 'none' : 'block');
+        document.getElementById('addBtnGlass').style.display = (m === 'manage' ? 'block' : 'none');
+        refreshGlass();
+    }
+
+    function closeGlass() {
+        document.getElementById('glassUI').style.display = 'none';
+        document.body.classList.remove('glass-active');
+        if(gMode === 'preview') clearAllFields();
+    }
+
+    function clearAllFields() {
+        ["f-p", "f-dept", "f-i", "f-q", "f-buy-u", "f-sell-u", "f-paid-now", "f-py", "f-amount-only", "f-pay-note"].forEach(id => {
+            let el = document.getElementById(id); if(el) el.value = "";
+        });
+        document.getElementById('display-p').innerText = "🔍 ابحث عن اسم المتعامل...";
+        document.getElementById('display-dept').innerText = "🔍 اختر القسم...";
+        document.getElementById('display-i').innerText = "🔍 ابحث عن الصنف...";
+        document.getElementById('debtDisplay').innerText = "";
+        document.getElementById('stockDisplay').innerText = "";
+        document.getElementById('totalDisplay').innerText = "0.00";
+        document.querySelectorAll('.pay-btn').forEach(b => b.classList.remove('selected'));
+        document.getElementById('instWin').style.display = 'none';
+        ["f-q", "f-buy-u", "f-sell-u"].forEach(id => document.getElementById(id).disabled = true);
+        if(isPaymentOnly) togglePaymentOnly();
+    }
+
+    function refreshGlass() {
+        if (gMode === 'preview') return;
+        const q = document.getElementById('glassInput').value.toLowerCase();
+        let html = '';
+        const body = document.getElementById('glassBody');
+        
+        if (gMode === 'search' || gMode === 'manage' || gMode === 'pay_only') {
+            let list = [];
+            if (gTarget === 'party') list = (mode === 'b' ? db.sups : db.custs);
+            else if (gTarget === 'sups') list = db.sups;
+            else if (gTarget === 'custs') list = db.custs;
+            else if (gTarget === 'dept' || gTarget === 'depts') list = db.depts;
+            else if (gTarget === 'item' || gTarget === 'itemsL') {
+                list = db.itemsL;
+                if(gTarget === 'item' && gMode === 'search') {
+                    const selDept = document.getElementById('f-dept').value;
+                    if(selDept) list = db.itemsL.filter(i => i.includes(`[${selDept}]`));
+                }
+            }
+
+            html = list.filter(i => i.toLowerCase().includes(q)).map(item => `
+                <div class="glass-item" style="display:flex; align-items:center; border-bottom:1px solid #eee; padding:10px;">
+                    <span onclick="selectGlassItem('${item}')" style="flex:1; text-align:right; cursor:pointer;">${item}</span>
+                    ${gMode === 'pay_only' ? `<button onclick="printStatement('${item}')" style="width:auto; padding:8px 12px; background:var(--dark); color:white; border:none; border-radius:8px; margin-right:10px;">كشف 📑</button>` : ''}
+                    ${gMode === 'manage' ? `<button onclick="deleteGlassItem('${item}')" style="width:40px; background:var(--d); color:white; border:none; border-radius:8px">×</button>` : ''}
+                </div>
+            `).join('');
+        } 
+        else if (gMode === 'journal') html = renderJournal();
+        else if (gMode === 'inventory') html = renderInventory();
+        else if (gMode === 'finance') html = renderFinance();
+        
+        body.innerHTML = html || '<p style="text-align:center;">لا توجد نتائج...</p>';
+    }
+
+    function getFullBalance(p) {
+        let bal = 0;
+        let isSup = db.sups.includes(p);
+        let pTrans = db.trans.filter(t => t.party === p).sort((a,b) => a.ts - b.ts); 
+        pTrans.forEach(t => {
+            let isFin = t.item.includes("💸 دفع مالي");
+            if (isSup) bal += isFin ? Number(t.paid) : -(Number(t.total) - Number(t.paid));
+            else bal += isFin ? -Number(t.paid) : (Number(t.total) - Number(t.paid));
+        });
+        return bal;
+    }
+
+    function processSave() { 
+        const p = document.getElementById('f-p').value;
+        const py = document.getElementById('f-py').value;
+        let it, q, tot, paid, bP, sP;
+
+        bP = parseFloat(document.getElementById('f-buy-u').value) || 0;
+        sP = parseFloat(document.getElementById('f-sell-u').value) || 0;
+
+        if(isPaymentOnly) { 
+            let note = document.getElementById('f-pay-note').value;
+            it = "💸 دفع مالي" + (note ? " : " + note : ""); 
+            q = 0; tot = parseFloat(document.getElementById('f-amount-only').value) || 0;
+            paid = tot;
+        } else { 
+            it = document.getElementById('f-i').value; 
+            q = parseFloat(document.getElementById('f-q').value) || 0; 
+            tot = parseFloat(document.getElementById('totalDisplay').innerText);
+            paid = (py==='كاش'? tot : (py==='أقساط'? parseFloat(document.getElementById('f-paid-now').value)||0 : 0));
+        }
+
+        if(!p || !it || (!isPaymentOnly && q <= 0) || !py) return alert("أكمل البيانات!"); 
+        
+        let oldBal = getFullBalance(p);
+        let now = new Date();
+        let newT = { 
+            date: now.toLocaleString('ar-DZ'), 
+            ts: now.getTime(), 
+            party: p, 
+            item: it, 
+            qty: q, 
+            bPrice: bP, 
+            sPrice: sP, 
+            total: tot, 
+            paid: paid, 
+            type: mode==='b'?'شراء':'بيع',
+            profit: (mode === 's' && !isPaymentOnly) ? (sP - bP) * q : 0,
+            oldBalance: oldBal
+        }; 
+        db.trans.unshift(newT); save(); 
+        if(confirm("تم الحفظ ✅. مراجعة الوصل؟")) printSingleReceipt(newT); else clearAllFields();
+    }
+
+    function printStatement(p) {
+        let sorted = [...db.trans].filter(t => t.party === p).sort((a,b)=> a.ts - b.ts);
+        let bal = 0;
+        let isSup = db.sups.includes(p);
+        let rows = sorted.map(t => {
+            let isFin = t.item.includes("💸 دفع مالي");
+            let amount = isFin ? 0 : Number(t.total);
+            let paid = Number(t.paid);
+            if (isSup) bal += isFin ? paid : -(amount - paid);
+            else bal += isFin ? -paid : (amount - paid);
+            return `<tr><td>${t.date.split(' ')[0]}</td><td>${isFin ? (t.item.split(':')[1] || 'تسديد مالي') : t.item}</td><td>${amount > 0 ? amount.toFixed(2) : '--'}</td><td style="color:var(--s)">${paid > 0 ? paid.toFixed(2) : '--'}</td><td style="font-weight:bold; color:${bal >= 0 ? 'var(--p)' : 'var(--d)'}">${Math.abs(bal).toFixed(2)} ${bal >= 0 ? '(له)' : '(عليه)'}</td></tr>`;
+        }).join('');
+        let content = `<div style="background:white; padding:20px; direction:rtl; color:black;"><h2 style="text-align:center; border-bottom:2px solid #000;">كشف حساب: ${p}</h2><table class="stmt-table" border="1" style="width:100%; border-collapse:collapse;"><thead><tr style="background:#eee;"><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>المدفوع</th><th>الرصيد</th></tr></thead><tbody>${rows}</tbody></table><h3 style="text-align:left; margin-top:20px;">الرصيد النهائي: ${Math.abs(bal).toFixed(2)} دج ${bal >= 0 ? '(له)' : '(عليه)'}</h3><button class="no-print" onclick="window.print()" style="padding:10px 30px; background:var(--dark); color:white; border:none; border-radius:10px; cursor:pointer;">طباعة 🖨️</button></div>`;
+        launchGlass('preview', ''); document.getElementById('glassBody').innerHTML = content; document.getElementById('printArea').innerHTML = content;
+    }
+
+    function renderJournal() {
+        return `<h3 style="text-align:center; margin-bottom:15px;">📊 سجل العمليات</h3><div class="table-container"><table class="stmt-table"><thead><tr><th>التاريخ</th><th>المتعامل</th><th>البيان</th><th>الإجمالي</th><th>المدفوع</th><th>طبع</th></tr></thead><tbody>${db.trans.map(t => { const isFin = t.item.includes("💸 دفع مالي"); const rowColor = isFin ? '#fffcf0' : (t.type === 'بيع' ? '#f0fff4' : '#fff5f5'); return `<tr style="background:${rowColor}"><td>${t.date.split(',')[0]}</td><td><b>${t.party}</b></td><td>${isFin ? 'تسديد مالي' : t.item}</td><td><b>${Number(t.total).toFixed(2)}</b></td><td style="color:var(--s)">${Number(t.paid).toFixed(2)}</td><td><button onclick='printSingleReceipt(${JSON.stringify(t)})' style="background:none; border:none; font-size:16px;">🖨️</button></td></tr>`; }).join('')}</tbody></table></div>`;
+    }
+
+    function printSingleReceipt(t) {
+        const isFin = t.item.includes("💸 دفع مالي");
+        let content = `<div style="direction:rtl; padding:20px; font-family:sans-serif; color:black; background:white; border:1px solid #000;"><h2 style="text-align:center; border-bottom:2px solid #000;">SSTAR REV 2026</h2><p><b>التاريخ:</b> ${t.date} | <b>النوع:</b> ${t.type}</p><p><b>المتعامل:</b> ${t.party}</p><hr><table style="width:100%; border-collapse:collapse; text-align:center;"><tr style="background:#eee;"><th>البيان</th><th>الكمية</th><th>الإجمالي</th></tr><tr><td>${isFin ? t.item.replace('💸 دفع مالي','تسديد مالي') : t.item}</td><td>${isFin ? '--' : t.qty}</td><td>${Number(t.total).toFixed(2)}</td></tr></table><p><b>المدفوع:</b> ${Number(t.paid).toFixed(2)} دج</p><div class="no-print" style="display:flex; gap:10px; margin-top:20px;"><button onclick="window.print()" style="background:var(--s); color:white; border:none; padding:12px; border-radius:10px; flex:2;">طباعة 🖨️</button><button onclick="closeGlass()" style="background:var(--dark); color:white; border:none; padding:12px; border-radius:10px; flex:1;">إغلاق</button></div></div>`;
+        launchGlass('preview', ''); document.getElementById('glassBody').innerHTML = content; document.getElementById('printArea').innerHTML = content;
+    }
+
+    function renderInventory() {
+        let stockMap = {}; db.itemsL.forEach(it => stockMap[it] = 0);
+        db.trans.forEach(t => { if(!t.item.includes("💸 دفع مالي") && stockMap.hasOwnProperty(t.item)) stockMap[t.item] += (t.type==='شراء' ? parseFloat(t.qty) : -parseFloat(t.qty)); });
+        let rows = Object.keys(stockMap).map(it => `<tr><td>${it}</td><td style="font-weight:bold; color:${stockMap[it]<=0?'red':'green'}">${stockMap[it]}</td></tr>`).join('');
+        return `<h3 style="text-align:center">📦 جرد المخزن</h3><div class="table-container"><table class="stmt-table"><thead><tr><th>الصنف</th><th>الكمية</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    }
+
+    function renderFinance() {
+        let totalBuy = 0, totalSell = 0, totalPaid = 0, totalProfit = 0;
+        db.trans.forEach(t => { 
+            if(t.type === 'شراء') totalBuy += parseFloat(t.total); 
+            else { 
+                totalSell += parseFloat(t.total); 
+                totalPaid += parseFloat(t.paid); 
+                totalProfit += (parseFloat(t.profit) || 0);
+            } 
+        });
+        return `<div style="padding:15px; text-align:center;"><h3>🚩 الملخص المالي</h3>
+                <div class="card" style="background:#fff3f3">مشتريات: <b>${totalBuy.toFixed(2)}</b></div>
+                <div class="card" style="background:#f0fff4">مبيعات: <b>${totalSell.toFixed(2)}</b></div>
+                <div class="card" style="background:var(--gold); color:white">ديون عند الزبائن: <b>${(totalSell - totalPaid).toFixed(2)}</b></div>
+                <div class="card" style="background:var(--s); color:white; font-size:20px;">الأرباح الصافية: <b>${totalProfit.toFixed(2)}</b></div></div>`;
+    }
+
+    function selectGlassItem(val) {
+        if(gMode === 'manage') return;
+        if(gTarget === 'party' || gTarget === 'sups' || gTarget === 'custs') { document.getElementById('f-p').value = val; document.getElementById('display-p').innerText = val; showDebt(val); }
+        else if(gTarget === 'dept' || gTarget === 'depts') { document.getElementById('f-dept').value = val; document.getElementById('display-dept').innerText = val; }
+        else if(gTarget === 'item' || gTarget === 'itemsL') { document.getElementById('f-i').value = val; document.getElementById('display-i').innerText = val; autoFill(val); ["f-q", "f-buy-u", "f-sell-u"].forEach(id => document.getElementById(id).disabled = false); }
+        closeGlass();
+    }
+
+    function showDebt(p) { let bal = getFullBalance(p); document.getElementById('debtDisplay').innerText = (bal >= 0 ? "له: " : "عليه: ") + Math.abs(bal).toFixed(2) + " دج"; }
+
+    function autoFill(it) { 
+        document.getElementById('stockDisplay').innerText = "المخزن: " + getStock(it); 
+        if(mode === 's') { 
+            let last = db.trans.find(t => t.item === it && t.type === 'شراء'); 
+            if(last) { document.getElementById('f-buy-u').value = last.bPrice; document.getElementById('f-sell-u').value = last.sPrice; } 
+        } 
+    }
+
+    function calcTotal() { 
+        let total = isPaymentOnly ? (parseFloat(document.getElementById('f-amount-only').value) || 0) : ((parseFloat(document.getElementById('f-q').value)||0) * (mode==='b'?parseFloat(document.getElementById('f-buy-u').value)||0 : parseFloat(document.getElementById('f-sell-u').value)||0)); 
+        document.getElementById('totalDisplay').innerText = total.toFixed(2); 
+    }
+
+    function setMode(m) { mode = m; document.getElementById('m-b').className = m==='b'?'mode-active':''; document.getElementById('m-s').className = m==='s'?'mode-active':''; calcTotal(); }
+
+    function selectPay(p) { 
+        document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('selected')); 
+        let id = p==='كاش'?'cash':p==='كريدي'?'credit':'inst';
+        document.getElementById('btn-'+id).classList.add('selected'); 
+        document.getElementById('f-py').value = p; 
+        document.getElementById('instWin').style.display = p==='أقساط'?'block':'none'; 
+    }
+
+    function handleGlassAdd() { 
+        let v = prompt("الاسم:"); if(!v) return; 
+        if(gTarget === 'itemsL') { 
+            let dChoice = prompt("اختر القسم بالرقم:\n" + db.depts.map((d,i)=> (i+1)+"- "+d).join("\n")); 
+            let sel = db.depts[parseInt(dChoice)-1]; 
+            if(!sel) return alert("رقم القسم غير صحيح!"); v += " [" + sel + "]"; 
+        } 
+        db[gTarget].push(v); save(); refreshGlass(); 
+    }
+
+    function deleteGlassItem(val) { if(confirm("حذف: " + val + "؟")) { db[gTarget] = db[gTarget].filter(i => i !== val); save(); refreshGlass(); } }
+    function getStock(it) { let s = 0; db.trans.forEach(t => { if(t.item === it) s += (t.type==='شراء' ? parseFloat(t.qty) : -parseFloat(t.qty)); }); return s; }
+
+    function generateBackup() {
+        let p = prompt("أدخل كود التوليد (9):");
+        if(p !== EXPORT_CODE) return alert("كود خاطئ!");
+        
+        let currentHTML = document.documentElement.outerHTML;
+        let dataToInject = JSON.stringify(db);
+        
+        // استخدام تعبير نمطي أكثر مرونة وقوة لضمان استبدال السطر الأول فقط دون المساس بباقي الدوال
+        let regex = /let db = JSON\.parse\(localStorage\.getItem\('SSTAR_REV_DB'\)\) \|\| \{.*?\};/;
+        let backupHTML = currentHTML.replace(regex, `let db = ${dataToInject};`);
+        
+        let blob = new Blob([backupHTML], {type: "text/html"});
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "Sstar_Revolution_Backup_" + new Date().toISOString().slice(0,10) + ".html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+    }
+</script>
+
+
+
+</body></html>
